@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dragon Ball Z API - Painel</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.55)), url('/bg.webp') no-repeat center center fixed;
+      background-size: cover;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    h1 { color: #f97316; margin-top: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .panel {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    input {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      flex: 1;
+      min-width: 160px;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #f97316;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #ea580c; }
+    button.secondary { background: #2563eb; }
+    button.secondary:hover { background: #1d4ed8; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.95);
+      border-left: 4px solid #facc15;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .card h3 { margin: 0 0 8px; color: #facc15; }
+    .status { font-size: 0.9rem; color: #38bdf8; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🐲 Dragon Ball Z API</h1>
+
+    <div class="panel">
+      <h2>Login / Cadastro (JWT)</h2>
+      <div class="row">
+        <input id="name" placeholder="Nome (para cadastro)" />
+        <input id="email" placeholder="E-mail" value="thiago@email.com" />
+        <input id="password" type="password" placeholder="Senha" value="123456" />
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="registerUser()">Cadastrar</button>
+        <button onclick="loginUser()">Entrar (Login)</button>
+      </div>
+      <div id="authStatus" class="status">Sem token JWT ativo.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Novo Personagem (Requer Token JWT)</h2>
+      <div class="row">
+        <input id="charName" placeholder="Nome (ex: Trunks)" />
+        <input id="charKi" placeholder="Ki (ex: 140.000.000)" />
+        <input id="charPlanet" placeholder="Planeta (ex: Terra)" />
+        <input id="charPhases" placeholder="Fases" />
+      </div>
+      <button onclick="createCharacter()">Criar Personagem</button>
+      <div id="charStatus" class="status"></div>
+    </div>
+
+    <div class="panel">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <h2 style="margin: 0;">Personagens</h2>
+        <button class="secondary" onclick="loadCharacters()">Atualizar Lista</button>
+      </div>
+      <div id="charactersList" class="grid" style="margin-top: 14px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:3000';
+    let token = '';
+
+    async function registerUser() {
+      const res = await fetch(`${API_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('name').value || 'Usuário DBZ',
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+        }),
+      });
+      const data = await res.json();
+      document.getElementById('authStatus').textContent =
+        res.ok ? `Cadastrado: ${data.email}` : `Erro: ${JSON.stringify(data.message)}`;
+    }
+
+    async function loginUser() {
+      const res = await fetch(`${API_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.access_token) {
+        token = data.access_token;
+        document.getElementById('authStatus').textContent = '✅ Login feito! Token JWT pronto.';
+      } else {
+        document.getElementById('authStatus').textContent = `Erro: ${JSON.stringify(data.message)}`;
+      }
+    }
+
+    async function createCharacter() {
+      const res = await fetch(`${API_URL}/characters`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          name: document.getElementById('charName').value,
+          ki: document.getElementById('charKi').value,
+          planet: document.getElementById('charPlanet').value,
+          phases: document.getElementById('charPhases').value || undefined,
+        }),
+      });
+      const data = await res.json();
+      document.getElementById('charStatus').textContent =
+        res.ok ? `Criado: ${data.name}` : `Erro (${res.status}): ${JSON.stringify(data.message)}`;
+      if (res.ok) loadCharacters();
+    }
+
+    async function loadCharacters() {
+      const res = await fetch(`${API_URL}/characters`);
+      const chars = await res.json();
+      const container = document.getElementById('charactersList');
+      container.innerHTML = chars.map(c => `
+        <div class="card">
+          <h3>${c.name}</h3>
+          <p><strong>Ki:</strong> ${c.ki}</p>
+          <p><strong>Planeta:</strong> ${c.planet}</p>
+          <p><strong>Fases:</strong> ${c.phases || '-'}</p>
+          <p><strong>Transformações:</strong> ${(c.transformations || []).map(t => t.name).join(', ') || 'Nenhuma'}</p>
+        </div>
+      `).join('');
+    }
+
+    loadCharacters();
+  </script>
+</body>
+</html>
