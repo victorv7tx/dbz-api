@@ -76,21 +76,37 @@ export class CharactersService implements OnModuleInit {
   }
 
   async findAll() {
-  return this.characterRepo.find({
-    relations: { transformations: true },
-  });
-}
-
-async findOne(id: number) {
-  const character = await this.characterRepo.findOne({
-    where: { id },
-    relations: { transformations: true },
-  });
-  if (!character) {
-    throw new NotFoundException(`Personagem com ID ${id} não encontrado.`);
+    return this.characterRepo.find({
+      relations: { transformations: true },
+    });
   }
-  return character;
-}
+
+  async findOne(id: number) {
+    const character = await this.characterRepo.findOne({
+      where: { id },
+      relations: { transformations: true },
+    });
+    if (!character) {
+      throw new NotFoundException(`Personagem com ID ${id} não encontrado.`);
+    }
+    return character;
+  }
+
+  async update(id: number, dto: Record<string, any>) {
+    const character = await this.findOne(id);
+
+    if (dto.name && dto.name !== character.name) {
+      const duplicate = await this.characterRepo.findOne({
+        where: { name: dto.name },
+      });
+      if (duplicate) {
+        throw new ConflictException(`O personagem "${dto.name}" já existe.`);
+      }
+    }
+
+    const updated = this.characterRepo.merge(character, dto);
+    return this.characterRepo.save(updated);
+  }
 
   async remove(id: number) {
     const character = await this.findOne(id);

@@ -3,106 +3,671 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dragon Ball Z API - Painel</title>
+  <title>Dragon Ball Z API</title>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    :root {
+      --bg-card: rgba(15, 23, 42, 0.88);
+      --bg-input: rgba(2, 6, 23, 0.85);
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --orange: #f97316;
+      --orange-hover: #ea580c;
+      --gold: #facc15;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #16a34a;
+      --success-hover: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
     body {
       margin: 0;
-      padding: 24px;
-      background: linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.55)), url('/bg.webp') no-repeat center center fixed;
+      padding: 0;
+      background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.22), rgba(2, 6, 23, 0.38)),
+        url('/euu.webp') no-repeat center center fixed;
       background-size: cover;
-      color: #f8fafc;
+      color: var(--text);
       min-height: 100vh;
     }
-    h1 { color: #f97316; margin-top: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); }
-    .container { max-width: 1000px; margin: 0 auto; }
-    .panel {
-      background: rgba(30, 41, 59, 0.92);
-      border: 1px solid #334155;
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ================= JANELA 1: LOGIN ================= */
+    #screen-login {
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 380px;
+      margin-right: 5vw;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #screen-login .logo-img {
+      height: 95px !important;
+      max-width: 280px !important;
+      width: auto !important;
+      object-fit: contain;
+      filter: drop-shadow(0px 4px 14px rgba(249, 115, 22, 0.65));
+      margin-bottom: 16px;
+      transition: transform 0.3s ease;
+    }
+
+    #screen-login .logo-img:hover {
+      transform: scale(1.04);
+    }
+
+    .login-panel {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(10px);
+    }
+
+    .login-panel h2 {
+      margin: 0 0 18px;
+      font-size: 1.25rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .token-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .token-badge.active {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* ================= CABEÇALHO COMPARTILHADO (JANELAS 2 E 3) ================= */
+    .app-screen {
+      flex-direction: column;
+      justify-content: flex-start;
+      position: relative;
+      padding-bottom: 64px;
+    }
+
+    .top-header-panel {
+      width: 100%;
+      background: rgba(30, 24, 75, 0.82);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      padding: 10px 28px 14px;
+      border-bottom: 1px solid rgba(147, 197, 253, 0.25);
+    }
+
+    .header-top-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .header-title {
+      grid-column: 2;
+      margin: 0;
+      text-align: center;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.95rem;
+      font-weight: 600;
+      color: var(--gold);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      letter-spacing: 0.5px;
+    }
+
+    .header-logo {
+      grid-column: 3;
+      justify-self: end;
+      height: 48px !important;
+      max-width: 160px !important;
+      width: auto !important;
+      object-fit: contain;
+      filter: drop-shadow(0px 3px 8px rgba(249, 115, 22, 0.6));
+    }
+
+    .header-inputs-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .header-inputs-row input {
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      padding: 8px 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+
+    .header-inputs-row button {
+      height: 42px;
+      padding: 0 20px;
+      background: var(--orange);
+    }
+
+    .header-inputs-row button:hover {
+      background: var(--orange-hover);
+    }
+
+    /* ================= JANELA 2: ESPAÇO CENTRAL COM NAVEGAÇÃO ================= */
+    .create-center-cta {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 24px;
+    }
+
+    /* ================= JANELA 3: GRADE DE CARDS ABAIXO DO TOPO ================= */
+    .cards-section {
+      width: 100%;
+      padding: 18px 24px 28px;
+    }
+
+    .cards-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      backdrop-filter: blur(6px);
+    }
+
+    .cards-toolbar-title {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .char-card {
+      position: relative;
+      background: rgba(30, 41, 110, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(147, 197, 253, 0.32);
+      border-top: 4px solid var(--gold);
       border-radius: 10px;
       padding: 16px;
-      margin-bottom: 20px;
-      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, border-color 0.2s ease;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
-    input {
-      padding: 10px;
-      border-radius: 6px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
-      flex: 1;
-      min-width: 160px;
+
+    .char-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(250, 204, 21, 0.65);
     }
-    button {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 6px;
-      background: #f97316;
-      color: #fff;
-      font-weight: bold;
-      cursor: pointer;
+
+    .card-header-line {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
     }
-    button:hover { background: #ea580c; }
-    button.secondary { background: #2563eb; }
-    button.secondary:hover { background: #1d4ed8; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 14px;
+
+    .char-card h3 {
+      margin: 0;
+      color: var(--gold);
+      font-size: 1.18rem;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+      padding-right: 4px;
     }
-    .card {
-      background: rgba(30, 41, 59, 0.95);
-      border-left: 4px solid #facc15;
+
+    .edit-pencil-btn {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: var(--gold);
+      width: 34px;
+      height: 34px;
+      padding: 0;
       border-radius: 8px;
-      padding: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
     }
-    .card h3 { margin: 0 0 8px; color: #facc15; }
-    .status { font-size: 0.9rem; color: #38bdf8; margin-top: 8px; }
+
+    .edit-pencil-btn:hover {
+      background: var(--orange);
+      color: #fff;
+      border-color: var(--orange);
+      transform: translateY(-1px) scale(1.04);
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+    }
+
+    .char-card p {
+      margin: 5px 0;
+      font-size: 0.9rem;
+      color: #f1f5f9;
+      line-height: 1.4;
+    }
+
+    .edit-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .edit-form label {
+      font-size: 0.78rem;
+      color: #fde68a;
+      font-weight: 600;
+      margin-bottom: -4px;
+    }
+
+    .edit-form input,
+    .edit-form textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      background: rgba(2, 6, 23, 0.88);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .edit-form textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    .edit-form input:focus,
+    .edit-form textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .edit-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    button.save-edit {
+      flex: 1;
+      background: var(--success);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    button.save-edit:hover {
+      background: var(--success-hover);
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.3);
+    }
+
+    button.cancel-edit {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    button.cancel-edit:hover {
+      background: rgba(51, 65, 85, 0.95);
+      box-shadow: none;
+    }
+
+    button.danger {
+      background: var(--danger);
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      width: 100%;
+    }
+
+    button.danger:hover {
+      background: var(--danger-hover);
+      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.3);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      right: 22px;
+      bottom: 16px;
+      display: flex;
+      gap: 8px;
+      opacity: 0.92;
+      z-index: 20;
+    }
+
+    .bottom-nav:hover {
+      opacity: 1;
+    }
+
+    /* ================= ELEMENTOS COMPARTILHADOS ================= */
+    input {
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--orange);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--orange-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(249, 115, 22, 0.3);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: var(--blue);
+    }
+
+    button.secondary:hover {
+      background: var(--blue-hover);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3);
+    }
+
+    button.ghost {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+
+    button.ghost:hover {
+      background: rgba(30, 41, 59, 0.95);
+      box-shadow: none;
+    }
+
+    .status {
+      font-size: 0.88rem;
+      color: #38bdf8;
+      margin-top: 6px;
+      min-height: 18px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    #screen-login .status {
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .header-inputs-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .header-inputs-row button {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      #screen-login {
+        justify-content: center;
+      }
+
+      .login-wrapper {
+        margin-right: 0;
+      }
+
+      .header-top-row {
+        grid-template-columns: 1fr auto;
+      }
+
+      .header-title {
+        grid-column: 1;
+        text-align: left;
+        font-size: 1.4rem;
+      }
+
+      .header-logo {
+        grid-column: 2;
+        height: 40px !important;
+      }
+
+      .header-inputs-row {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>🐲 Dragon Ball Z API</h1>
 
-    <div class="panel">
-      <h2>Login / Cadastro (JWT)</h2>
-      <div class="row">
-        <input id="name" placeholder="Nome (para cadastro)" />
-        <input id="email" placeholder="E-mail" value="thiago@email.com" />
-        <input id="password" type="password" placeholder="Senha" value="123456" />
+  <!-- ==================== JANELA 1: LOGIN ==================== -->
+  <section id="screen-login" class="screen active">
+    <div class="login-wrapper">
+      <img src="/logo.png.png" alt="Dragon Ball Z API" class="logo-img" />
+
+      <div class="login-panel">
+        <h2>
+          <span>🔐 Login / Cadastro</span>
+          <span id="tokenBadge" class="token-badge">🔒 JWT</span>
+        </h2>
+
+        <div class="form-group">
+          <input id="name" placeholder="👤 Nome (para cadastro)" />
+          <input id="email" placeholder="📧 E-mail" value="thiago@email.com" />
+          <input id="password" type="password" placeholder="🔑 Senha" value="123456" />
+        </div>
+
+        <div class="btn-row">
+          <button class="secondary" style="flex: 1;" onclick="registerUser()">📝 Cadastrar</button>
+          <button style="flex: 1;" onclick="loginUser()">🚀 Entrar</button>
+        </div>
+
+        <div id="authStatus" class="status">🔒 Sem token JWT ativo.</div>
       </div>
-      <div class="row">
-        <button class="secondary" onclick="registerUser()">Cadastrar</button>
-        <button onclick="loginUser()">Entrar (Login)</button>
+    </div>
+  </section>
+
+  <!-- ==================== JANELA 2: CADASTRAR PERSONAGEM ==================== -->
+  <section id="screen-create" class="screen app-screen">
+    <header class="top-header-panel">
+      <div class="header-top-row">
+        <h1 class="header-title">⚡ Cadastrar Personagem</h1>
+        <img src="/logo.png.png" alt="Dragon Ball Z API" class="header-logo" />
       </div>
-      <div id="authStatus" class="status">Sem token JWT ativo.</div>
+
+      <div class="header-inputs-row">
+        <input class="sync-name" placeholder="🐉 Nome (ex: Trunks)" oninput="syncFields(this, '.sync-name')" />
+        <input class="sync-ki" placeholder="⚡ Ki (ex: 140.000.000)" oninput="syncFields(this, '.sync-ki')" />
+        <input class="sync-planet" placeholder="🌍 Planeta (ex: Terra)" oninput="syncFields(this, '.sync-planet')" />
+        <input class="sync-phases" placeholder="✨ Fases (ex: Base, Super Saiyajin)" oninput="syncFields(this, '.sync-phases')" />
+        <button onclick="createCharacter()">⚡ Criar Personagem</button>
+      </div>
+      <div class="status char-status"></div>
+    </header>
+
+    <div class="create-center-cta">
+      <button class="secondary" onclick="openCharactersWindow()">🐉 Ver Personagens (Janela 3) →</button>
     </div>
 
-    <div class="panel">
-      <h2>Novo Personagem (Requer Token JWT)</h2>
-      <div class="row">
-        <input id="charName" placeholder="Nome (ex: Trunks)" />
-        <input id="charKi" placeholder="Ki (ex: 140.000.000)" />
-        <input id="charPlanet" placeholder="Planeta (ex: Terra)" />
-        <input id="charPhases" placeholder="Fases" />
+    <div class="bottom-nav">
+      <button class="ghost" onclick="logout()">🚪 Sair</button>
+      <button class="ghost" onclick="openCharactersWindow()">🐉 Janela 3 →</button>
+    </div>
+  </section>
+
+  <!-- ==================== JANELA 3: PERSONAGENS (CARDS) ==================== -->
+  <section id="screen-characters" class="screen app-screen">
+    <header class="top-header-panel">
+      <div class="header-top-row">
+        <h1 class="header-title">⚡ Cadastrar Personagem</h1>
+        <img src="/logo.png.png" alt="Dragon Ball Z API" class="header-logo" />
       </div>
-      <button onclick="createCharacter()">Criar Personagem</button>
-      <div id="charStatus" class="status"></div>
+
+      <div class="header-inputs-row">
+        <input class="sync-name" placeholder="🐉 Nome (ex: Trunks)" oninput="syncFields(this, '.sync-name')" />
+        <input class="sync-ki" placeholder="⚡ Ki (ex: 140.000.000)" oninput="syncFields(this, '.sync-ki')" />
+        <input class="sync-planet" placeholder="🌍 Planeta (ex: Terra)" oninput="syncFields(this, '.sync-planet')" />
+        <input class="sync-phases" placeholder="✨ Fases (ex: Base, Super Saiyajin)" oninput="syncFields(this, '.sync-phases')" />
+        <button onclick="createCharacter()">⚡ Criar Personagem</button>
+      </div>
+      <div class="status char-status"></div>
+    </header>
+
+    <div class="cards-section">
+      <div class="cards-toolbar">
+        <h2 class="cards-toolbar-title">🐉 Personagens Cadastrados</h2>
+        <div class="btn-row">
+          <button class="ghost" onclick="showScreen('screen-create')">← Janela 2</button>
+          <button class="secondary" onclick="loadCharacters()">🔄 Atualizar Lista</button>
+        </div>
+      </div>
+
+      <div id="charactersList" class="cards-grid"></div>
     </div>
 
-    <div class="panel">
-      <div class="row" style="justify-content: space-between; align-items: center;">
-        <h2 style="margin: 0;">Personagens</h2>
-        <button class="secondary" onclick="loadCharacters()">Atualizar Lista</button>
-      </div>
-      <div id="charactersList" class="grid" style="margin-top: 14px;"></div>
+    <div class="bottom-nav">
+      <button class="ghost" onclick="logout()">🚪 Sair</button>
+      <button class="ghost" onclick="showScreen('screen-create')">← Janela 2</button>
     </div>
-  </div>
+  </section>
 
   <script>
     const API_URL = 'http://localhost:3000';
-    let token = '';
+    let token = sessionStorage.getItem('dbz_jwt') || '';
+    let loadedCharacters = [];
+    let editingCharacterId = null;
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function syncFields(sourceInput, selector) {
+      document.querySelectorAll(selector).forEach((el) => {
+        if (el !== sourceInput) el.value = sourceInput.value;
+      });
+    }
+
+    function setCharStatus(message) {
+      document.querySelectorAll('.char-status').forEach((el) => {
+        el.textContent = message;
+      });
+    }
+
+    function clearCharInputs() {
+      document.querySelectorAll('.sync-name, .sync-ki, .sync-planet, .sync-phases').forEach((el) => {
+        el.value = '';
+      });
+    }
+
+    function updateTokenBadge() {
+      const badge = document.getElementById('tokenBadge');
+      if (token) {
+        badge.textContent = '🔓 JWT OK';
+        badge.classList.add('active');
+      } else {
+        badge.textContent = '🔒 JWT';
+        badge.classList.remove('active');
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     async function registerUser() {
       const res = await fetch(`${API_URL}/auth/register`, {
@@ -116,7 +681,7 @@
       });
       const data = await res.json();
       document.getElementById('authStatus').textContent =
-        res.ok ? `Cadastrado: ${data.email}` : `Erro: ${JSON.stringify(data.message)}`;
+        res.ok ? `✅ Cadastrado: ${data.email}` : `❌ Erro: ${JSON.stringify(data.message)}`;
     }
 
     async function loginUser() {
@@ -131,13 +696,23 @@
       const data = await res.json();
       if (res.ok && data.access_token) {
         token = data.access_token;
-        document.getElementById('authStatus').textContent = '✅ Login feito! Token JWT pronto.';
+        sessionStorage.setItem('dbz_jwt', token);
+        updateTokenBadge();
+        document.getElementById('authStatus').textContent = '✅ Autenticado com sucesso!';
+        setTimeout(() => {
+          showScreen('screen-create');
+        }, 350);
       } else {
-        document.getElementById('authStatus').textContent = `Erro: ${JSON.stringify(data.message)}`;
+        document.getElementById('authStatus').textContent = `❌ Erro: ${JSON.stringify(data.message)}`;
       }
     }
 
     async function createCharacter() {
+      const name = document.querySelector('#screen-create .sync-name')?.value || document.querySelector('#screen-characters .sync-name')?.value || '';
+      const ki = document.querySelector('#screen-create .sync-ki')?.value || document.querySelector('#screen-characters .sync-ki')?.value || '';
+      const planet = document.querySelector('#screen-create .sync-planet')?.value || document.querySelector('#screen-characters .sync-planet')?.value || '';
+      const phases = document.querySelector('#screen-create .sync-phases')?.value || document.querySelector('#screen-characters .sync-phases')?.value || '';
+
       const res = await fetch(`${API_URL}/characters`, {
         method: 'POST',
         headers: {
@@ -145,34 +720,212 @@
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
-          name: document.getElementById('charName').value,
-          ki: document.getElementById('charKi').value,
-          planet: document.getElementById('charPlanet').value,
-          phases: document.getElementById('charPhases').value || undefined,
+          name,
+          ki,
+          planet,
+          phases: phases || undefined,
         }),
       });
       const data = await res.json();
-      document.getElementById('charStatus').textContent =
-        res.ok ? `Criado: ${data.name}` : `Erro (${res.status}): ${JSON.stringify(data.message)}`;
-      if (res.ok) loadCharacters();
+      setCharStatus(
+        res.ok
+          ? `✅ Personagem "${data.name}" criado com sucesso!`
+          : `❌ Erro (${res.status}): ${JSON.stringify(data.message)}`
+      );
+      if (res.ok) {
+        clearCharInputs();
+        await loadCharacters();
+        showScreen('screen-characters');
+      }
+    }
+
+    function startEditCharacter(id) {
+      editingCharacterId = id;
+      renderCharacters();
+    }
+
+    function cancelEditCharacter() {
+      editingCharacterId = null;
+      renderCharacters();
+    }
+
+    async function saveCharacterEdit(id) {
+      const char = loadedCharacters.find((item) => item.id === id);
+      if (!char) return;
+
+      const updatedName = document.getElementById(`edit-name-${id}`)?.value?.trim();
+      const updatedKi = document.getElementById(`edit-ki-${id}`)?.value?.trim();
+      const updatedPlanet = document.getElementById(`edit-planet-${id}`)?.value?.trim();
+      const updatedPhases = document.getElementById(`edit-phases-${id}`)?.value?.trim();
+      const updatedDescription = document.getElementById(`edit-description-${id}`)?.value;
+
+      const payload = {
+        name: updatedName || char.name,
+        ki: updatedKi || char.ki,
+        planet: updatedPlanet || char.planet,
+        phases: updatedPhases || undefined,
+      };
+
+      if (updatedDescription !== undefined && (updatedDescription.trim() !== '' || 'description' in char)) {
+        payload.description = updatedDescription.trim();
+      }
+
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
+
+      let res = await fetch(`${API_URL}/characters/${id}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify(payload),
+      });
+
+      if (res.status === 404 || res.status === 405) {
+        res = await fetch(`${API_URL}/characters/${id}`, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(payload),
+        });
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        editingCharacterId = null;
+        setCharStatus(`✏️ Personagem "${data.name || payload.name}" atualizado com sucesso!`);
+        await loadCharacters();
+      } else {
+        setCharStatus(`❌ Erro (${res.status}) ao editar: ${JSON.stringify(data.message || 'Verifique o token JWT')}`);
+      }
+    }
+
+    async function deleteCharacter(id) {
+      const res = await fetch(`${API_URL}/characters/${id}`, {
+        method: 'DELETE',
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+      if (res.ok) {
+        if (editingCharacterId === id) editingCharacterId = null;
+        setCharStatus(`🗑️ Personagem #${id} removido com sucesso.`);
+        loadCharacters();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setCharStatus(`❌ Erro (${res.status}) ao excluir: ${JSON.stringify(data.message || 'Faça login com JWT')}`);
+      }
+    }
+
+    function renderCharacters() {
+      const container = document.getElementById('charactersList');
+      if (!loadedCharacters.length) {
+        container.innerHTML = `<div class="empty-state">Nenhum personagem encontrado ainda. Cadastre um na barra acima!</div>`;
+        return;
+      }
+
+      container.innerHTML = loadedCharacters.map((c) => {
+        const isEditing = editingCharacterId === c.id;
+
+        if (isEditing) {
+          return `
+            <div class="char-card">
+              <div>
+                <div class="card-header-line">
+                  <h3>✏️ Editando #${c.id}</h3>
+                  <button
+                    type="button"
+                    class="edit-pencil-btn"
+                    title="Cancelar edição"
+                    aria-label="Cancelar edição"
+                    onclick="cancelEditCharacter()"
+                  >✖</button>
+                </div>
+
+                <div class="edit-form">
+                  <label for="edit-name-${c.id}">Nome</label>
+                  <input id="edit-name-${c.id}" value="${escapeHtml(c.name)}" />
+
+                  <label for="edit-ki-${c.id}">Ki</label>
+                  <input id="edit-ki-${c.id}" value="${escapeHtml(c.ki)}" />
+
+                  <label for="edit-planet-${c.id}">Planeta</label>
+                  <input id="edit-planet-${c.id}" value="${escapeHtml(c.planet)}" />
+
+                  <label for="edit-phases-${c.id}">Fases</label>
+                  <input id="edit-phases-${c.id}" value="${escapeHtml(c.phases || '')}" />
+
+                  <label for="edit-description-${c.id}">Descrição</label>
+                  <textarea id="edit-description-${c.id}" placeholder="Digite a descrição do personagem...">${escapeHtml(c.description || '')}</textarea>
+
+                  <div class="edit-actions">
+                    <button type="button" class="save-edit" onclick="saveCharacterEdit(${c.id})">💾 Salvar</button>
+                    <button type="button" class="cancel-edit" onclick="cancelEditCharacter()">Cancelar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const descriptionHtml = c.description
+          ? `<p><strong>📝 Descrição:</strong> ${escapeHtml(c.description)}</p>`
+          : '';
+
+        return `
+          <div class="char-card">
+            <div>
+              <div class="card-header-line">
+                <h3>${escapeHtml(c.name)}</h3>
+                <button
+                  type="button"
+                  class="edit-pencil-btn"
+                  title="Editar descrição / dados"
+                  aria-label="Editar ${escapeHtml(c.name)}"
+                  onclick="startEditCharacter(${c.id})"
+                >✏️</button>
+              </div>
+              <p><strong>⚡ Ki:</strong> ${escapeHtml(c.ki)}</p>
+              <p><strong>🌍 Planeta:</strong> ${escapeHtml(c.planet)}</p>
+              <p><strong>🔥 Fases:</strong> ${escapeHtml(c.phases || '-')}</p>
+              ${descriptionHtml}
+            </div>
+            <button type="button" class="danger" onclick="deleteCharacter(${c.id})">🗑️ Excluir</button>
+          </div>
+        `;
+      }).join('');
     }
 
     async function loadCharacters() {
-      const res = await fetch(`${API_URL}/characters`);
-      const chars = await res.json();
       const container = document.getElementById('charactersList');
-      container.innerHTML = chars.map(c => `
-        <div class="card">
-          <h3>${c.name}</h3>
-          <p><strong>Ki:</strong> ${c.ki}</p>
-          <p><strong>Planeta:</strong> ${c.planet}</p>
-          <p><strong>Fases:</strong> ${c.phases || '-'}</p>
-          <p><strong>Transformações:</strong> ${(c.transformations || []).map(t => t.name).join(', ') || 'Nenhuma'}</p>
-        </div>
-      `).join('');
+      const res = await fetch(`${API_URL}/characters`, {
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (!res.ok) {
+        container.innerHTML = `<div class="empty-state">⚠️ Não foi possível carregar os personagens (status ${res.status}). Faça login se a rota exigir JWT.</div>`;
+        return;
+      }
+
+      loadedCharacters = await res.json();
+      renderCharacters();
     }
 
-    loadCharacters();
+    function openCharactersWindow() {
+      loadCharacters();
+      showScreen('screen-characters');
+    }
+
+    function logout() {
+      token = '';
+      sessionStorage.removeItem('dbz_jwt');
+      updateTokenBadge();
+      document.getElementById('authStatus').textContent = '🔒 Sem token JWT ativo.';
+      showScreen('screen-login');
+    }
+
+    updateTokenBadge();
   </script>
 </body>
 </html>

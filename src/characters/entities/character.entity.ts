@@ -18,6 +18,9 @@ export class Character {
   @Column({ nullable: true })
   phases: string;
 
+  @Column({ nullable: true })
+  description?: string;
+
   @OneToMany(
     () => Transformation,
     (transformation) => transformation.character,

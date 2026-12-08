@@ -5,18 +5,18 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
+  Put,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { AuthGuard } from '@nestjs/passport';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CharactersService } from './characters.service';
 import { CreateCharacterDto } from './dto/create-character.dto';
-import { UseGuards } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
-import { ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiBearerAuth()
 // @UseGuards(AuthGuard('jwt'))
-
 @ApiTags('Characters')
 @Controller('characters')
 export class CharactersController {
@@ -38,6 +38,24 @@ export class CharactersController {
   @ApiOperation({ summary: 'Buscar um personagem por ID' })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.charactersService.findOne(id);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Atualizar parcialmente um personagem por ID' })
+  updatePartial(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: Record<string, any>,
+  ) {
+    return this.charactersService.update(id, dto);
+  }
+
+  @Put(':id')
+  @ApiOperation({ summary: 'Atualizar um personagem por ID' })
+  updateFull(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: Record<string, any>,
+  ) {
+    return this.charactersService.update(id, dto);
   }
 
   @Delete(':id')
